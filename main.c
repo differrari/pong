@@ -15,6 +15,8 @@ ivector2 ball_velocity = {};
 #define BORDER_COLOR 0xFFFFFFFF
 #define BALL_COLOR 0xFFB4DD13
 
+#define PADDLE_SPEED 20
+
 bool single_player = true;
 
 draw_ctx *ctx;

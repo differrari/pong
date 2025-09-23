@@ -6,7 +6,7 @@
 primitive_rect p1paddle, p2paddle, ball, border1, border2;
 primitive_rect safe_area;
 
-ivector2 ball_velocity = {};
+vector2 ball_velocity = {};
 
 #define SCALE 10
 
@@ -64,7 +64,7 @@ void reset(){
         .point = { 0, ctx->height - SCALE - 1 },
         .size = { ctx->width - 1, SCALE}
     };
-    ball_velocity = (ivector2){ SCALE*10, SCALE*10 };
+    ball_velocity = (vector2){ SCALE*10, SCALE*10 };
     fb_clear(ctx, BG_COLOR);
 
     draw(p1paddle, PADDLE_COLOR);
@@ -83,13 +83,13 @@ void update_ball(float delta_time){
         redraw(ball, next_ball, BALL_COLOR);
         ball = next_ball;
     } else if (collide(next_ball, border2)){
-        ball_velocity = (ivector2){ball_velocity.x,-ball_velocity.y};
+        ball_velocity = (vector2){ball_velocity.x,-ball_velocity.y};
     } else if (collide(next_ball, p2paddle)){
-        ball_velocity = (ivector2){-ball_velocity.x,ball_velocity.y};
+        ball_velocity = (vector2){-ball_velocity.x,ball_velocity.y};
     } else if (collide(next_ball, border1)){
-        ball_velocity = (ivector2){ball_velocity.x,-ball_velocity.y};
+        ball_velocity = (vector2){ball_velocity.x,-ball_velocity.y};
     } else if (collide(next_ball, p1paddle)){
-        ball_velocity = (ivector2){-ball_velocity.x,ball_velocity.y};
+        ball_velocity = (vector2){-ball_velocity.x,ball_velocity.y};
     } else if (!collide(next_ball, (primitive_rect){0,0,ctx->width, ctx->height})){
         reset();
     } else {
@@ -98,12 +98,13 @@ void update_ball(float delta_time){
     }
 }
 
-void setup(){
+bool setup(){
     safe_area = (primitive_rect){
         .point = { SCALE * 3, SCALE * 3},
         .size = { ctx->width - (SCALE * 6), ctx->height - (SCALE * 6)}
     };
     reset();
+    return true;
 }
 
 void get_render_ctx(draw_ctx *new_ctx){

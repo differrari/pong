@@ -7,8 +7,8 @@ LD         := $(ARCH)-ld
 OS_PATH ?= ../os
 ENGINE_PATH ?= ../detour
 
-# Executable name (Due to a filesystem bug, keep the name at max 5 characters and extension at 3)
-EXEC_NAME ?= pong.elf
+# Executable name
+EXEC_NAME ?= $(notdir $(CURDIR))
 
 # Path to the system's libshared. Static link only for now
 STDINC ?= $(OS_PATH)/shared/
@@ -17,7 +17,6 @@ ENGINELIB ?= $(ENGINE_PATH)/detour.a
 ENGINEINC ?= $(ENGINE_PATH)/
 CFLAGS ?= -ffreestanding -nostdlib -std=c99 -I$(STDINC) -I$(ENGINEINC) -O0
 FS_PATH ?= $(OS_PATH)/fs/redos/user/
-FS_EXEC_PATH ?= $(FS_PATH)/$(EXEC_NAME)
 C_SOURCE ?= $(shell find . -name '*.c')
 OBJ ?= $(C_SOURCE:%.c=%.o)
 
@@ -26,18 +25,23 @@ OBJ ?= $(C_SOURCE:%.c=%.o)
 %.o : %.c
 	$(CC) $(CFLAGS) -c -c $< -o $@
 
-$(EXEC_NAME): $(OBJ)
-	$(LD) -T linker.ld -o $(EXEC_NAME) $(OBJ) $(STDLIB) $(ENGINELIB)
+$(EXEC_NAME): package $(OBJ)
+	$(LD) -T linker.ld -o $(EXEC_NAME).red/$(EXEC_NAME).elf $(OBJ) $(STDLIB) $(ENGINELIB)
 
 all: $(EXEC_NAME)
 
+package:
+	mkdir -p $(EXEC_NAME).red
+	mkdir -p resources
+	cp -r resources $(EXEC_NAME).red
+
 run: all
-	cp $(EXEC_NAME) $(FS_EXEC_PATH)
+	cp -r $(EXEC_NAME).red $(FS_PATH)
 	(cd $(OS_PATH); ./createfs; ./run_virt)
 
 clean: 	
 	rm $(OBJ)
-	rm $(EXEC_NAME)
+	rm -r $(EXEC_NAME).red
 
 dump: all
-	$(ARCH)-objdump -S $(EXEC_NAME) > dump
+	$(ARCH)-objdump -D $(EXEC_NAME).red/$(EXEC_NAME).elf > dump
